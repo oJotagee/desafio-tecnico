@@ -1,0 +1,10 @@
+#!/bin/sh
+# Formata e lint nos arquivos staged; qualquer erro ou aviso do Biome barra o commit.
+
+bunx biome check --staged --write --error-on-warnings --no-errors-on-unmatched || {
+  echo "Corrija os erros e avisos acima e faça o commit de novo."
+  exit 1
+}
+
+# Reaplica no índice o que o Biome formatou
+git update-index --again

@@ -1,0 +1,31 @@
+{
+  "name": "vaquinha",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "private": true,
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "dev:api": "bun run --filter '@vaquinha/api' dev",
+    "dev:web": "bun run --filter '@vaquinha/web' dev",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "bun --filter '*' typecheck",
+    "test": "bun run --filter '*' test",
+    "db:generate": "bun --filter '@vaquinha/api' db:generate",
+    "db:migrate": "bun --filter '@vaquinha/api' db:migrate",
+    "db:studio": "bun --filter '@vaquinha/api' db:studio",
+    "docker:dev:up": "docker compose up -d postgres",
+    "docker:dev:down": "docker compose down"
+  },
+  "type": "module",
+  "workspaces": [
+    "api",
+    "apps/*"
+  ]
+}

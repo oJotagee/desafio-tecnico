@@ -1,0 +1,56 @@
+services:
+  # ── PostgreSQL ─────────────────────────────────────────────
+  # Porta 5434 no host para não brigar com outro Postgres local.
+  postgres:
+    image: postgres:18.3-alpine
+    ports:
+      - "127.0.0.1:5434:5432"
+    environment:
+      POSTGRES_USER: vaquinha
+      POSTGRES_PASSWORD: vaquinha
+      POSTGRES_DB: vaquinha
+    volumes:
+      # Postgres 18+: monte em /var/lib/postgresql (sem /data no fim).
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaquinha -d vaquinha"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── API (Fastify) ──────────────────────────────────────────
+  # Só sobe com `docker compose --profile app up -d --build`.
+  # Em dev a API roda na máquina (bun run dev:api) e usa só o postgres acima.
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file: api/.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://vaquinha:vaquinha@postgres:5432/vaquinha
+      CORS_ORIGIN: http://localhost:3000
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── Web (Next.js) ──────────────────────────────────────────
+  web:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    env_file: apps/web/.env.local
+    environment:
+      API_URL: http://api:8080
+      AUTH_TRUST_HOST: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

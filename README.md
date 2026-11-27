@@ -127,10 +127,23 @@ docker compose --profile app up -d --build
 ### Testes e qualidade
 
 ```bash
-bun run test
+bun run test:api    # testes da API
+bun run test:web    # testes do front
+bun run test        # os dois
 bun run typecheck
-bun run lint
+bun run lint        # Biome; avisos também contam como erro
 ```
+
+**Pre-commit:** o `bun install` ativa o hook em `.githooks/pre-commit` (via `prepare`). A cada commit, ele formata e passa o lint do Biome nos arquivos staged, e barra o commit se sobrar qualquer erro ou aviso.
+
+**CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), em todo push na `main` e em pull requests, com jobs separados:
+
+| Job    | O que roda                                             |
+| ------ | ------------------------------------------------------ |
+| lint   | `bun run lint` (avisos falham)                         |
+| api    | typecheck e testes da API                              |
+| web    | typecheck e testes do front                            |
+| docker | build das imagens da API e do web, se os três passarem |
 
 ## Variáveis de ambiente
 
